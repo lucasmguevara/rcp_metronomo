@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Ritmo RCP</title>
+    <style>
+         :root {
+            --bg: #0b1020;
+            --text: #f2f5ff;
+            --muted: rgba(242, 245, 255, 0.7);
+            --card: rgba(255, 255, 255, 0.08);
+            --border: rgba(255, 255, 255, 0.14);
+            --accent: #ff6a3d;
+            --accent2: #ff9b3d;
+            --radius: 22px;
+            --shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
+        }
+        
+        @media (prefers-color-scheme: light) {
+             :root {
+                --bg: #f6f7fb;
+                --text: #0b1020;
+                --muted: rgba(11, 16, 32, 0.68);
+                --card: rgba(10, 16, 32, 0.06);
+                --border: rgba(11, 16, 32, 0.12);
+                --shadow: 0 18px 60px rgba(10, 16, 32, 0.12);
+            }
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            background: radial-gradient(1100px 700px at 20% 0%, rgba(255, 106, 61, 0.22), transparent 55%), radial-gradient(900px 600px at 100% 20%, rgba(255, 155, 61, 0.18), transparent 55%), var(--bg);
+            color: var(--text);
+            min-height: 100dvh;
+            padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .app {
+            width: min(520px, 100%);
+        }
+        
+        .card {
+            border: 1px solid var(--border);
+            background: var(--card);
+            backdrop-filter: blur(12px);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        
+        header {
+            padding: 16px 16px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        
+        .title {
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            font-size: 18px;
+            line-height: 1.1;
+        }
+        
+        .status {
+            font-weight: 800;
+            font-size: 12px;
+            padding: 8px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.06);
+            white-space: nowrap;
+        }
+        
+        .main {
+            padding: 8px 16px 16px;
+            display: grid;
+            gap: 14px;
+            place-items: center;
+            text-align: center;
+        }
+        
+        .bpm {
+            font-size: 44px;
+            font-weight: 950;
+            letter-spacing: -0.03em;
+            line-height: 1;
+        }
+        
+        .bpm small {
+            display: block;
+            margin-top: 6px;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--muted);
+            letter-spacing: 0;
+        }
+        
+        .pulse {
+            width: 140px;
+            height: 140px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.05));
+            display: grid;
+            place-items: center;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.22);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .pulse::before {
+            content: "";
+            position: absolute;
+            inset: -20px;
+            background: radial-gradient(circle, rgba(255, 106, 61, 0.35), transparent 55%);
+            opacity: 0;
+            transform: scale(0.9);
+            transition: opacity .18s ease;
+        }
+        
+        .dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            background: var(--accent);
+            box-shadow: 0 0 0 12px rgba(255, 106, 61, 0.12);
+        }
+        
+        .pulse.running .dot {
+            animation: dot .22s ease-out;
+        }
+        
+        .pulse.running::before {
+            opacity: 1;
+        }
+        
+        @keyframes dot {
+            0% {
+                transform: scale(1);
+            }
+            45% {
+                transform: scale(1.6);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        
+        .bigBtn {
+            width: 100%;
+            height: 64px;
+            border: none;
+            border-radius: 18px;
+            font-weight: 950;
+            font-size: 18px;
+            letter-spacing: -0.01em;
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: #101425;
+            box-shadow: 0 14px 40px rgba(255, 106, 61, 0.22);
+            transition: transform .08s ease, filter .2s ease;
+        }
+        
+        .bigBtn:active {
+            transform: scale(0.99);
+        }
+        
+        .presets {
+            width: 100%;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .preset {
+            flex: 1;
+            height: 46px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text);
+            font-weight: 900;
+            font-size: 15px;
+            cursor: pointer;
+            transition: transform .08s ease, background .2s ease, border-color .2s ease;
+        }
+        
+        .preset:active {
+            transform: scale(0.99);
+        }
+        
+        .preset.active {
+            border-color: rgba(255, 106, 61, 0.55);
+            background: rgba(255, 106, 61, 0.18);
+        }
+        
+        footer {
+            padding: 0 16px 14px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.35;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="app">
+        <section class="card" aria-label="Ritmo para RCP">
+            <header>
+                <div class="title">Ritmo RCP</div>
+                <div class="status" id="status">Listo</div>
+            </header>
+
+            <div class="main">
+                <div class="bpm"><span id="bpmText">110</span><small>compresiones / min</small></div>
+
+                <div class="pulse" id="pulse" aria-hidden="true">
+                    <div class="dot"></div>
+                </div>
+
+                <button class="bigBtn" id="toggle">INICIAR</button>
+
+                <div class="presets" role="group" aria-label="Ritmos">
+                    <button class="preset" data-bpm="100">100</button>
+                    <button class="preset active" data-bpm="110">110</button>
+                    <button class="preset" data-bpm="120">120</button>
+                </div>
+            </div>
+
+            <footer>
+                Ayuda de ritmo. Llamá emergencias y seguí indicaciones del operador / capacitación.
+            </footer>
+        </section>
+    </main>
+
+    <script>
+        let audioCtx = null;
+        let timerId = null;
+        let isRunning = false;
+        let bpm = 110;
+
+        const bpmText = document.getElementById("bpmText");
+        const statusEl = document.getElementById("status");
+        const toggleBtn = document.getElementById("toggle");
+        const pulse = document.getElementById("pulse");
+        const presetButtons = Array.from(document.querySelectorAll(".preset"));
+
+        function intervalFromBpm(bpm) {
+            return Math.round(60000 / bpm);
+        }
+
+        function setBpm(newBpm) {
+            bpm = Number(newBpm);
+            bpmText.textContent = String(bpm);
+            presetButtons.forEach(b => b.classList.toggle("active", Number(b.dataset.bpm) === bpm));
+
+            if (isRunning) {
+                clearInterval(timerId);
+                timerId = setInterval(tick, intervalFromBpm(bpm));
+            }
+        }
+
+        function tick() {
+            // visual
+            pulse.classList.add("running");
+            setTimeout(() => pulse.classList.remove("running"), 120);
+
+            // beep corto
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+
+            o.type = "sine";
+            o.frequency.value = 1000; // Hz
+            g.gain.value = 0.12;
+
+            o.connect(g);
+            g.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+            o.start(now);
+            o.stop(now + 0.06);
+        }
+
+        async function start() {
+            if (!audioCtx) audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === "suspended") await audioCtx.resume();
+
+            isRunning = true;
+            statusEl.textContent = "En marcha";
+            toggleBtn.textContent = "DETENER";
+
+            tick();
+            timerId = setInterval(tick, intervalFromBpm(bpm));
+        }
+
+        function stop() {
+            isRunning = false;
+            statusEl.textContent = "Pausado";
+            toggleBtn.textContent = "INICIAR";
+
+            if (timerId !== null) {
+                clearInterval(timerId);
+                timerId = null;
+            }
+        }
+
+        toggleBtn.addEventListener("click", () => {
+            if (!isRunning) start();
+            else stop();
+        });
+
+        presetButtons.forEach(btn => {
+            btn.addEventListener("click", () => setBpm(btn.dataset.bpm));
+        });
+    </script>
+</body>
+
+</html>
